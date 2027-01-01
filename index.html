@@ -12928,9 +12928,9 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
     return r;
   }
   function comeBack(r) {
-    if (!r.last) return 'Saved. It will come back in Review today.';
+    if (!r.last) return 'Saved. We will ask you this again today, on the Chapters page.';
     var d = r.due - today();
-    return 'Saved. It will come back in Review ' + (d <= 1 ? 'tomorrow' : 'in ' + d + ' days') + '.';
+    return 'Saved. We will ask you this again ' + (d <= 1 ? 'tomorrow' : 'in ' + d + ' days') + ', on the Chapters page.';
   }
 
   // Turns a .q block into a working question. after(knew) is called once it is rated.
@@ -13178,8 +13178,8 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
     var st = lessonStats(l), nx = LESSONS[LESSONS.indexOf(l) + 1], u = l.unit;
     var line;
     if (!st.rated) line = 'You did not mark any question this time. They are waiting in the lesson whenever you want them.';
-    else if (st.knew === st.rated) line = 'You knew ' + st.knew + ' of ' + st.rated + '. They come back in Review over the next days, so they stay.';
-    else line = 'You knew ' + st.knew + ' of ' + st.rated + '. The ' + (st.rated - st.knew === 1 ? 'one' : 'ones') + ' marked "Not yet" ' + (st.rated - st.knew === 1 ? 'is' : 'are') + ' waiting in Review.';
+    else if (st.knew === st.rated) line = 'You knew ' + st.knew + ' of ' + st.rated + '. We will ask you again over the next days, on the Chapters page, so you do not forget.';
+    else line = 'You knew ' + st.knew + ' of ' + st.rated + '. The ' + (st.rated - st.knew === 1 ? 'one' : 'ones') + ' marked "Not yet" ' + (st.rated - st.knew === 1 ? 'is' : 'are') + ' waiting for you on the Chapters page.';
     var lastOfUnit = l.n === u.lessons.length;
     var w = $('.done-wrap', l.done);
     w.innerHTML = stampHTML(l, true, fresh) + '<h2>Lesson ' + u.part + '.' + l.n + ' is stamped</h2><p>' + line + (lastOfUnit ? ' That was the last lesson of this part.' : '') + '</p><div class="acts"></div>';
