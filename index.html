@@ -621,6 +621,24 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
 .q .opts[dir=rtl] button{text-align:right;font-family:inherit}
 .tq .ask[dir=rtl] .tn{margin:0 0 0 7px}
 
+/* ---------- the four steps of Exam and cases ---------- */
+.xstep{scroll-margin-top:72px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 12px;overflow:hidden}
+.xstep > summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:center;padding:16px 46px 16px 16px;position:relative}
+.xstep > summary::-webkit-details-marker{display:none}
+.xstep > summary::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2.2px solid var(--soft);border-bottom:2.2px solid var(--soft);transform:rotate(45deg)}
+.xstep[open] > summary::after{transform:rotate(-135deg);margin-top:-2px}
+.xstep .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:17px}
+.xstep > summary .t b{display:block;font-size:18px;line-height:1.25}
+.xstep > summary .t > span{display:block;color:var(--soft);font-size:15px;line-height:1.4;margin-top:3px}
+.xstep em{font-style:normal;font-size:12.5px;font-weight:700;background:var(--sun);color:#221600;border-radius:7px;padding:2px 8px;white-space:nowrap}
+.st-in{border-top:1px solid var(--line);padding:14px 16px 16px}
+.st-in > p{margin:0 0 14px;font-size:15.5px;line-height:1.5}
+.st-ch{list-style:none;margin:0;padding:0}
+.st-ch li{padding:14px 0;border-top:1px solid var(--line)}
+.st-ch li > b{display:block;line-height:1.3}
+.st-ch li > div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.st-note{display:block;color:var(--good);font-size:14px;font-weight:600;margin-top:3px}
+
 </style>
 </head>
 <body data-view="home">
@@ -13234,7 +13252,7 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
     var w = $('.done-wrap', l.done);
     w.innerHTML = stampHTML(l, true, fresh) + '<h2>Lesson ' + u.part + '.' + l.n + ' is stamped</h2><p>' + line + (lastOfUnit ? ' That was the last lesson of this part.' : '') + '</p><div class="acts"></div>';
     var acts = $('.acts', w);
-    if (lastOfUnit && u.exam) acts.appendChild(el('a', 'btn primary', 'Practice questions of this chapter')).href = '#/cases/' + u.folder;
+    if (lastOfUnit && u.exam) acts.appendChild(el('a', 'btn primary', 'Written questions of this chapter')).href = '#/cases/' + u.folder;
     if (nx) acts.appendChild(el('a', 'btn ' + (lastOfUnit && u.exam ? 'ghost' : 'primary'), (nx.unit === u ? 'Next lesson: ' + esc(nx.short) : nx.unit.lec === u.lec ? 'Next part: ' + esc(nx.unit.title) : 'Next chapter, ' + nx.unit.lec.n + ': ' + esc(nx.unit.lec.title)))).href = '#/lesson/' + nx.id;
     acts.appendChild(el('a', 'btn ghost', 'Back to chapter ' + u.lec.n)).href = '#/learn/' + u.lec.n;
   }
@@ -13320,7 +13338,7 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
       h += '<a class="go" href="' + href + '"><small>' + (doneN || started ? 'Pick up where you stopped' : 'Start here') + ': chapter ' + u.lec.n + ', ' + esc(u.title) + '</small>' +
         '<strong>' + esc(target.title) + '</strong><div class="go-row"><span>Lesson ' + target.n + ' of ' + u.lessons.length + ', about ' + target.min + ' minutes</span><span class="btn sun small">' + (doneN || started ? 'Continue' : 'Start') + '</span></div></a>';
     } else if (total) {
-      h += '<a class="go" href="#/cases"><small>All ' + total + ' lessons are stamped</small><strong>Now do the practice questions</strong>' +
+      h += '<a class="go" href="#/cases"><small>All ' + total + ' lessons are stamped</small><strong>Now do the exam questions</strong>' +
         '<div class="go-row"><span>Discussion, exam topics, a case</span><span class="btn sun small">Open</span></div></a>';
     }
     if (due) h += '<div class="nudge"><p>' + due + (due === 1 ? ' question is' : ' questions are') + ' due for review today.</p><a class="btn primary small" href="#/review">Review</a></div>';
@@ -13352,7 +13370,7 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
     if (tot) h += '<div class="meter"><i style="width:' + Math.round(dn / tot * 100) + '%"></i></div><div class="meter-t">' + dn + ' of ' + tot + ' lessons done, about ' + mins + ' minutes in all</div>';
     if (tot && L.note) h += '<p class="note">' + esc(L.note) + '</p>';
     h += '</div>';
-    if (tot && L.video) h += '<div class="vcard"><h2>How to study this chapter</h2><ol><li><b>Watch the video</b> once, to see the whole picture (' + L.videoMin + ' minutes). It counts its own ' + (L.videoParts || 6) + ' parts; the lessons below are in ' + L.units.length + ' smaller parts.</li><li><b>Read the lessons</b> in order. Each one has a button for its own part of the video, and a "From the book" page.</li><li><b>Test yourself</b> at the end of each lesson, then do the practice questions.</li></ol><button type="button" class="btn primary" id="chVideo">' + (vidAt(L) ? 'Continue the video from ' + mmss(vidAt(L)) : 'Play the chapter video') + '</button><div class="vbox"></div></div>';
+    if (tot && L.video) h += '<div class="vcard"><h2>How to study this chapter</h2><ol><li><b>Watch the video</b> once, to see the whole picture (' + L.videoMin + ' minutes). It counts its own ' + (L.videoParts || 6) + ' parts; the lessons below are in ' + L.units.length + ' smaller parts.</li><li><b>Read the lessons</b> in order. Each one has a button for its own part of the video, and a "From the book" page.</li><li><b>Test yourself</b> at the end of each lesson, then answer the chapter questions on the page "Exam and cases".</li></ol><button type="button" class="btn primary" id="chVideo">' + (vidAt(L) ? 'Continue the video from ' + mmss(vidAt(L)) : 'Play the chapter video') + '</button><div class="vbox"></div></div>';
     L.units.forEach(function (u) {
       h += '<div class="grp"><h2><span>Part ' + u.part + '</span>' + esc(u.title) + '</h2>';
       if (!u.lessons.length) { h += '<p class="soon">Not built yet.</p></div>'; return; }
@@ -13361,7 +13379,7 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
         var c = isDone(l) ? 'done' : (l === nx ? 'next' : '');
         h += '<li class="' + c + '"><a href="#/lesson/' + l.id + '"><span class="num">' + l.n + '</span><span class="t"><b>' + esc(l.title) + '</b><span>' + esc(l.short) + ', ' + l.min + ' min' + (isDone(l) ? ', done' : '') + '</span>' + ncChip(l) + '</span></a></li>';
       });
-      if (u.exam) h += '<li class="xrow"><a href="#/cases/' + u.folder + '"><span class="num">?</span><span class="t"><b>Practice questions of this chapter</b><span>The slides\' questions, exam topics, and a case</span></span></a></li>';
+      if (u.exam) h += '<li class="xrow"><a href="#/cases/' + u.folder + '"><span class="num">?</span><span class="t"><b>Written questions of this chapter</b><span>The slides\' questions, exam topics, and a case</span></span></a></li>';
       h += '</ul></div>';
     });
     if (tot) {
@@ -13383,6 +13401,7 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
   var CASES = COURSE.cases || [];
   var xHome = el('div'); xHome.id = 'examHome';
   $('#v-exam').insertBefore(xHome, $('#v-exam').firstChild);
+  var xStep = 0; // the open step on the page Exam and cases
   function countExam(u) { return $$('.xq, .q', u.exam).length; }
 
   /* ---------- tests: choose all the answers first, then check them together ---------- */
@@ -13475,7 +13494,7 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
     var u = unitBy[key];
     if (u && u.exam) {
       var kinds = $$(':scope > .xs', u.exam);
-      xHome.innerHTML = '<a class="backlink" href="#/cases">Exam and cases</a><div class="page-h"><div class="kick">Chapter ' + u.lec.n + '</div><h1 class="lec">Practice: ' + esc(u.lec.title) + '</h1>' +
+      xHome.innerHTML = '<a class="backlink" href="#/cases">Exam and cases</a><div class="page-h"><div class="kick">Chapter ' + u.lec.n + '</div><h1 class="lec">Written questions: ' + esc(u.lec.title) + '</h1>' +
         '<p>Answer on paper first, then open the answer and compare.</p></div>' +
         (kinds.length > 1 ? '<div class="chips-nav">' + kinds.map(function (s) { return '<button type="button" data-go="' + s.id + '">' + esc($('h2', s).textContent) + '</button>'; }).join('') + '</div>' : '');
       $$('.chips-nav button', xHome).forEach(function (b) {
@@ -13493,29 +13512,31 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
       $('.xcase[data-case="' + key + '"]').classList.add('on');
       return;
     }
-    var h = '<div class="page-h"><h1>Exam and cases</h1><p>Practice what you learned. Answer on paper first, then open the answer.</p></div>';
-    CASES.forEach(function (c) {
-      h += '<a class="go" href="#/cases/' + c.slug + '"><small>Case</small><strong>' + esc(c.title) + '</strong><div class="go-row"><span>' + esc(c.sub) + '</span><span class="btn sun small">Open</span></div></a>';
-    });
-    var row = function (k, num, t, d) { var n = testNote(k); return '<li><a href="#/cases/test-' + k + '"><span class="num">' + num + '</span><span class="t"><b>' + esc(t) + '</b><span>' + d + (n ? ', ' + n.charAt(0).toLowerCase() + n.slice(1) : '') + '</span></span></a></li>'; };
-    if (PREV.length) h += '<div class="sec"><div class="sec-h"><h2>Previous exam questions</h2></div><p class="tip">Real questions from three exams, in the same words. Answer first, then see your score, the right answers and the reasons.</p></div>' +
-      '<div class="grp"><ul class="ll">' + PAPERS.map(function (p, i) { return row(p.key, i + 1, p.title, p.sub); }).join('') + '</ul></div>';
-    if (BANK.length) {
-      h += '<div class="sec"><div class="sec-h"><h2>New test questions, written for this site</h2></div><p class="tip">Multiple choice, and true or false. Answer all the questions first, then see your score, the right answers and the reasons.</p></div>' +
-        '<div class="grp"><h2>The whole course, mixed</h2><ul class="ll">' + row('20', '20', 'Short test', '20 questions from all the chapters') + row('40', '40', 'Long test', '40 questions from all the chapters') + '</ul></div>' +
-        '<div class="grp"><h2>One chapter</h2><ul class="ll">' + LECS.filter(function (L) { return L.bank; }).map(function (L) { return row('ch' + L.n, L.n, L.title, L.bank + ' questions'); }).join('') + '</ul></div>';
-    }
-    h += '<div class="sec"><div class="sec-h"><h2>Practice questions, chapter by chapter</h2></div></div>';
-    LECS.forEach(function (L) {
-      var us = L.units.filter(function (u) { return u.exam; });
-      if (!us.length) return;
-      h += '<div class="grp"><h2><span>Chapter ' + L.n + '</span>' + esc(L.title) + '</h2><ul class="ll">';
-      us.forEach(function (u) {
-        h += '<li><a href="#/cases/' + u.folder + '"><span class="num">?</span><span class="t"><b>Practice questions</b><span>' + countExam(u) + ' questions</span></span></a></li>';
-      });
-      h += '</ul></div>';
-    });
+    var note = function (k) { var n = testNote(k); return n ? '<span class="st-note">' + n + '</span>' : ''; };
+    var row = function (k, t, d) { return '<li><a href="#/cases/test-' + k + '"><span class="t"><b>' + esc(t) + '</b><span>' + esc(d) + '</span>' + note(k) + '</span></a></li>'; };
+    var step = function (n, t, d, tag, inner) { return '<details class="xstep" data-step="' + n + '"' + (xStep === n ? ' open' : '') + '><summary><span class="num">' + n + '</span><span class="t"><b>' + t + (tag ? ' <em>' + tag + '</em>' : '') + '</b><span>' + d + '</span></span></summary><div class="st-in">' + inner + '</div></details>'; };
+    var h = '<div class="page-h"><h1>Exam and cases</h1><p>Four steps. Do them in this order.</p></div>';
+    h += step(1, 'Chapter questions', 'After the video of a chapter, answer its questions.', 'Start here',
+      '<p><b>Test:</b> you choose the answers, then you see your score and the reasons.<br><b>Written questions:</b> you write your own answer on paper, then you open our answer. No score.</p><ul class="st-ch">' +
+      LECS.map(function (L) {
+        var u = L.units.filter(function (x) { return x.exam; })[0];
+        return '<li><b>' + L.n + '. ' + esc(L.title) + '</b>' + (L.bank ? note('ch' + L.n) : '') + '<div>' + (L.bank ? '<a class="btn primary small" href="#/cases/test-ch' + L.n + '">Test (' + L.bank + ')</a>' : '') +
+          (u ? '<a class="btn ghost small" href="#/cases/' + u.folder + '">Written questions (' + countExam(u) + ')</a>' : '') + '</div></li>';
+      }).join('') + '</ul>');
+    h += step(2, 'The written case', 'Write your answer first, then open our answer.', '',
+      '<ul class="ll">' + CASES.map(function (c) { var m = c.sub.split(': '), d = m.slice(1).join(': '); return '<li><a href="#/cases/' + c.slug + '"><span class="t"><b>' + esc(m[0]) + '</b><span>' + esc(d.charAt(0).toUpperCase() + d.slice(1)) + '</span></span></a></li>'; }).join('') + '</ul>');
+    h += step(3, 'Mixed tests', 'Questions from all ten chapters together.', '',
+      '<p>You get different questions each time. At the end you see your score and the reasons.</p><ul class="ll">' + row('20', 'Short test', '20 questions') + row('40', 'Long test', '40 questions') + '</ul>');
+    h += step(4, 'Previous exam questions', 'Real questions from three exams. Keep them for the end.', '',
+      '<p>At the end you see your score, the right answers and the reasons.</p><ul class="ll">' + PAPERS.slice(1).concat(PAPERS.slice(0, 1)).map(function (p, i, l) { return row(p.key, p.title, p.sub + (i === l.length - 1 ? '. Do this one last.' : '')); }).join('') + '</ul>');
     xHome.innerHTML = h;
+    $$('.xstep', xHome).forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        var n = +d.dataset.step;
+        if (d.open) { xStep = n; $$('.xstep', xHome).forEach(function (o) { if (o !== d) o.open = false; }); var y = d.getBoundingClientRect().top; if (y < 60 || y > innerHeight * 0.45) d.scrollIntoView(); }
+        else if (xStep === n) xStep = 0;
+      });
+    });
   }
 
   /* ---------- review ---------- */
@@ -13556,7 +13577,7 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
         knewN += (knew ? 1 : 0) - was; was = knew ? 1 : 0;
         if (!$('.rv-next', rv)) {
           if (item.lesson) rv.appendChild(el('p', 'rv-from', 'From chapter ' + item.unit.lec.n + ': <a href="#/lesson/' + item.lesson.id + '">' + esc(item.lesson.title) + '</a>'));
-          else if (item.unit) rv.appendChild(el('p', 'rv-from', 'From the practice questions of chapter ' + item.unit.lec.n + ': <a href="#/cases/' + item.unit.folder + '">' + esc(item.unit.lec.title) + '</a>'));
+          else if (item.unit) rv.appendChild(el('p', 'rv-from', 'From the written questions of chapter ' + item.unit.lec.n + ': <a href="#/cases/' + item.unit.folder + '">' + esc(item.unit.lec.title) + '</a>'));
           var nb = el('button', 'btn primary rv-next', queue.length ? 'Next question' : 'Finish'); nb.type = 'button';
           nb.addEventListener('click', step);
           rv.appendChild(nb);
