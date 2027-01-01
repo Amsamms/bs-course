@@ -621,6 +621,11 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
 .q .opts[dir=rtl] button{text-align:right;font-family:inherit}
 .tq .ask[dir=rtl] .tn{margin:0 0 0 7px}
 
+.tq{scroll-margin-top:72px}
+.tq:focus{outline:none}
+.tnow{display:block;margin:10px 0 0;padding:9px 2px;border:0;background:none;font-family:var(--ui);font-size:15px;font-weight:600;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media print{.tnow{display:none}}
+
 /* ---------- the four steps of Exam and cases ---------- */
 .xstep{scroll-margin-top:72px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 12px;overflow:hidden}
 .xstep > summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:center;padding:16px 46px 16px 16px;position:relative}
@@ -13428,62 +13433,87 @@ blockquote p{margin:0} blockquote cite{display:block;font-family:var(--ui);font-
     var run = S.run[key];
     if (!run || run.q.some(function (x) { return !qById[x.i]; })) { newTest(key); run = S.run[key]; }
     var box = xHome, qs = run.q, paper = paperBy[key];
+    box.classList.remove('only-miss');
     var ok = function (x) { return x.a >= 0 && $$('.opts > li', qById[x.i].tpl)[x.a].classList.contains('ok'); };
-    var right = qs.filter(ok).length, empty = function () { return qs.filter(function (x) { return x.a < 0; }).length; };
+    var seen = function (x) { return x.a >= 0 && !!(x.s || run.done); };
+    var tally = function () { var v = qs.filter(seen); return { right: v.filter(ok).length, seen: v.length, left: qs.filter(function (x) { return run.done ? x.a < 0 : !x.s; }).length, wait: qs.filter(function (x) { return x.a >= 0 && !seen(x); }).length }; };
+    var T = tally();
     var h = '<a class="backlink" href="#/cases">Exam and cases</a><div class="page-h"><div class="kick">' + (paper ? 'Previous exam questions, ' + qs.length : 'Test, ' + qs.length + ' questions') + '</div><h1 class="lec">' + esc(testName(key)) + '</h1>' +
-      (run.done ? '' : '<p>Choose one answer for each question. The right answers and the reasons open when you press the button at the end.' + (paper ? ' The paper has no official answer key: we took the answers from the book.' + (key === 'p3' ? ' In the first 20 questions, the paper gives one list of 24 words. Here you choose from four of them.' : '') : '') + '</p>') + '</div>';
+      (run.done ? '' : '<p>Choose an answer, then tap "Show the answer" to see it now. Or answer several questions and check them together with the button at the bottom. You do not have to answer all of them.' + (paper ? ' The paper has no official answer key: we took the answers from the book.' + (key === 'p3' ? ' In the first 20 questions, the paper gives one list of 24 words. Here you choose from four of them.' : '') : '') + '</p>') + '</div>';
     if (run.done) {
-      var weak = {}; qs.forEach(function (x) { if (!ok(x)) { var l = qById[x.i].lesson; weak[l.id] = l; } });
+      var weak = {}; qs.forEach(function (x) { if (seen(x) && !ok(x)) { var l = qById[x.i].lesson; weak[l.id] = l; } });
       var wl = LESSONS.filter(function (l) { return weak[l.id]; });
-      h += '<div class="tscore"><b>' + right + ' of ' + qs.length + '</b><span>' + (right === qs.length ? 'All right. Well done.' : 'right answers. The ones you missed will wait for you on the Chapters page.') + '</span></div>' +
+      h += '<div class="tscore"><b>' + T.right + ' of ' + T.seen + '</b><span>' + (!T.seen ? 'You did not choose any answer.' : T.right === T.seen ? 'All right. Well done.' : 'right answers. The ones you missed will wait for you on the Chapters page.') + (T.left ? ' You left ' + T.left + (T.left === 1 ? ' question without an answer. It does not count.' : ' questions without an answer. They do not count.') : '') + '</span></div>' +
         (wl.length ? '<details class="d tweak"><summary>Lessons to read again (' + wl.length + ')</summary><div class="in"><ul>' + wl.map(function (l) { return '<li><a href="#/lesson/' + l.id + '">' + l.unit.lec.n + '. ' + esc(l.title) + '</a></li>'; }).join('') + '</ul></div></details>' : '') +
-        '<div class="tacts"><button type="button" class="btn primary" data-t="new">' + (/^ch/.test(key) || paper ? 'Do this test again' : 'Start a new test') + '</button>' + (right < qs.length ? '<button type="button" class="btn ghost" data-t="miss">Show only the missed ones</button>' : '') + '</div>';
+        '<div class="tacts"><button type="button" class="btn primary" data-t="new">' + (/^ch/.test(key) || paper ? 'Do this test again' : 'Start a new test') + '</button>' + (T.right < T.seen ? '<button type="button" class="btn ghost" data-t="miss">Show only the missed ones</button>' : '') + '</div>';
     }
     box.innerHTML = h;
-    qs.forEach(function (x, n) {
-      var it = qById[x.i], q = it.tpl.cloneNode(true), list = $('.opts', q), lis = $$('.opts > li', q), letters = lettersOf(list);
+    var paint = function (x, n) {
+      var open = run.done || x.s, it = qById[x.i], q = it.tpl.cloneNode(true), list = $('.opts', q), lis = $$('.opts > li', q), letters = lettersOf(list);
       q.removeAttribute('id'); q.classList.add('tq');
       $('.ask', q).insertBefore(el('span', 'tn', (n + 1) + '.'), $('.ask', q).firstChild);
       x.o.forEach(function (from, i) {
         var li = lis[from], good = li.classList.contains('ok'), b = el('button', '', '<i>' + letters[i] + '</i><span>' + li.innerHTML + '</span>');
         b.type = 'button'; li.className = ''; li.innerHTML = ''; li.appendChild(b); list.appendChild(li);
-        if (run.done) { b.disabled = true; if (good) b.classList.add('is-ok'); else if (x.a === from) b.classList.add('is-bad'); return; }
+        if (open) { b.disabled = true; if (good) b.classList.add('is-ok'); else if (x.a === from) b.classList.add('is-bad'); return; }
         b.setAttribute('aria-pressed', x.a === from); if (x.a === from) b.classList.add('is-on');
         b.addEventListener('click', function () {
-          x.a = from; save();
-          $$('.opts button', q).forEach(function (o) { var on = o === b; o.classList.toggle('is-on', on); o.setAttribute('aria-pressed', on); });
+          x.a = x.a === from ? -1 : from; save();
+          $$('.opts button', q).forEach(function (o) { var on = x.a >= 0 && o === b; o.classList.toggle('is-on', on); o.setAttribute('aria-pressed', on); });
           count();
         });
       });
-      if (run.done) {
-        var good = ok(x), ans = $('.ans', q); q.classList.add('open'); if (good) q.classList.add('t-ok');
-        ans.insertBefore(el('p', 'verdict ' + (good ? 'y' : 'n'), good ? 'Right.' : x.a < 0 ? 'Not answered.' : 'Not this one.'), ans.firstChild);
+      if (!open) {
+        var now = el('button', 'tnow', 'Show the answer'); now.type = 'button'; q.insertBefore(now, $('.ans', q));
+        now.addEventListener('click', function () { show(x); var nq = paint(x, n); q.replaceWith(nq); nq.tabIndex = -1; nq.focus({ preventScroll: true }); count(); });
+      } else {
+        var good = ok(x), ans = $('.ans', q); q.classList.add('open'); if (good || !seen(x)) q.classList.add('t-ok');
+        ans.insertBefore(el('p', 'verdict' + (good ? ' y' : x.a < 0 ? '' : ' n'), good ? 'Right.' : x.a < 0 ? (x.s ? 'You did not choose an answer. This question does not count.' : 'Not answered.') : 'Not this one.'), ans.firstChild);
         ans.appendChild(el('p', 'rv-from', 'Lesson: <a href="#/lesson/' + it.lesson.id + '">' + esc(it.lesson.title) + '</a>'));
       }
-      box.appendChild(q);
-    });
+      $$('a', q).forEach(function (a) { a.addEventListener('click', function () { testY[key] = window.scrollY; }); });
+      return q;
+    };
     $$('a', box).forEach(function (a) { a.addEventListener('click', function () { testY[key] = window.scrollY; }); });
+    var fin = false, sure = false;
+    qs.forEach(function (x, n) { box.appendChild(paint(x, n)); });
     if (run.done) {
       $('[data-t=new]', box).addEventListener('click', function () { newTest(key); testY[key] = 0; renderTest(key); window.scrollTo(0, 0); });
       var mb = $('[data-t=miss]', box);
       if (mb) mb.addEventListener('click', function () { var on = box.classList.toggle('only-miss'); mb.textContent = on ? 'Show all the questions' : 'Show only the missed ones'; });
       return;
     }
-    var bar = el('div', 'tbar'), say = el('span'), go = el('button', 'btn primary', 'Check my answers'), sure = false; go.type = 'button';
+    var bar = el('div', 'tbar'), say = el('span'), go = el('button', 'btn primary'); go.type = 'button';
     say.setAttribute('role', 'status');
-    function count() { sure = false; go.textContent = 'Check my answers'; say.textContent = (qs.length - empty()) + ' of ' + qs.length + ' answered'; }
+    function show(x) {
+      var good = ok(x), old = S.q[x.i]; x.s = 1; S.met[x.i] = (S.met[x.i] || 0) + 1;
+      if (x.a < 0) { save(); return; } // only looked at the answer: neither right nor wrong
+      if (!good) record(x.i, false); else if (old && old.due <= today()) record(x.i, true);
+      save();
+    }
+    function finish() { var t = tally(); run.done = Date.now(); if (t.seen) S.score[key] = [t.right, t.seen, Date.now()]; save(); badge(); renderTest(key); window.scrollTo(0, 0); }
+    function count() {
+      var t = tally(); sure = false;
+      say.textContent = t.seen ? t.right + ' of ' + t.seen + ' right, ' + t.left + ' left' : t.wait + ' of ' + qs.length + ' answered';
+      fin = !t.wait && t.left < qs.length; go.textContent = fin ? 'Finish the test' : 'Check my answers'; go.className = 'btn ' + (fin ? 'ghost' : 'primary');
+    }
     go.addEventListener('click', function () {
-      var e = empty();
-      if (e && !sure) { sure = true; say.textContent = e + (e === 1 ? ' question has' : ' questions have') + ' no answer yet.'; go.textContent = 'Check anyway'; return; }
-      run.done = Date.now(); var r = 0;
-      qs.forEach(function (x) { var good = ok(x), old = S.q[x.i]; r += good ? 1 : 0; S.met[x.i] = (S.met[x.i] || 0) + 1; if (!good) record(x.i, false); else if (old && old.due <= today()) record(x.i, true); });
-      S.score[key] = [r, qs.length, Date.now()]; save(); badge(); renderTest(key); window.scrollTo(0, 0);
+      if (fin) {
+        var t = tally();
+        if (t.left && !sure) { sure = true; say.textContent = t.left + ' still open. Tap again to finish.'; return; }
+        finish(); return;
+      }
+      if (!tally().wait) { say.textContent = 'Choose an answer first.'; return; }
+      var first = null;
+      qs.forEach(function (x, n) { if (x.a < 0 || x.s) return; show(x); var nq = paint(x, n); $$('.tq', box)[n].replaceWith(nq); first = first || nq; });
+      if (!tally().left) { finish(); return; }
+      count(); first.scrollIntoView();
     });
     bar.appendChild(say); bar.appendChild(go); box.appendChild(bar); count();
   }
   function testNote(key) {
     var run = S.run[key], s = S.score[key];
-    if (run && !run.done && run.q.some(function (x) { return x.a >= 0; })) return 'Started, not finished';
+    if (run && !run.done && run.q.some(function (x) { return x.a >= 0 || x.s; })) return 'Started, not finished';
     return s ? 'Last time: ' + s[0] + ' of ' + s[1] + ' right' : '';
   }
 
